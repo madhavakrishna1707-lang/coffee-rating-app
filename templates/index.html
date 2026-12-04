@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Coffee Rating</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 650px;
+      margin: 40px auto;
+      padding: 0 20px;
+      color: #2b2118;
+      background: #fffaf4;
+    }
+
+    li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin: 12px 0;
+      padding: 16px;
+      background: white;
+      border: 1px solid #eadccd;
+      border-radius: 10px;
+    }
+
+    button {
+      padding: 9px 16px;
+      cursor: pointer;
+    }
+
+    .votes {
+      min-width: 70px;
+    }
+
+    #message {
+      color: #a12622;
+    }
+  </style>
+</head>
+<body>
+  <h1>☕ Coffee Rating</h1>
+  <p>Vote for your favourite coffee.</p>
+
+  <p id="message"></p>
+  <ul id="coffee-list"></ul>
+
+  <script>
+    const coffeeList = document.getElementById("coffee-list");
+    const message = document.getElementById("message");
+
+    async function loadCoffees() {
+      const response = await fetch("/api/coffees");
+      const coffees = await response.json();
+
+      coffeeList.replaceChildren();
+
+      for (const coffee of coffees) {
+        const item = document.createElement("li");
+
+        const name = document.createElement("strong");
+        name.textContent = coffee.name;
+
+        const votes = document.createElement("span");
+        votes.className = "votes";
+        votes.textContent = `Votes: ${coffee.votes}`;
+
+        const button = document.createElement("button");
+        button.textContent = "Vote";
+        button.addEventListener("click", () => castVote(coffee.id));
+
+        item.append(name, votes, button);
+        coffeeList.appendChild(item);
+      }
+    }
+
+    async function castVote(id) {
+      message.textContent = "";
+
+      const response = await fetch(`/api/coffees/${id}/vote`, {
+        method: "POST"
+      });
+
+      if (!response.ok) {
+        message.textContent = "Could not save your vote. Please try again.";
+        return;
+      }
+
+      await loadCoffees();
+    }
+
+    loadCoffees();
+  </script>
+</body>
+</html>
